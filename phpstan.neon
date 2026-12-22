@@ -3,5 +3,6 @@ parameters:
 
     paths:
         - src
+        - tests/Fixtures
 
     tmpDir: .cache/phpstan

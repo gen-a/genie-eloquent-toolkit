@@ -24,6 +24,9 @@ use LogicException;
  * a configured HasMany or BelongsToMany relationship. A null or empty HasOne payload
  * is treated as no change.
  */
+/**
+ * @phpstan-require-extends Model
+ */
 trait HasRelations
 {
     /**
@@ -31,7 +34,7 @@ trait HasRelations
      */
     protected static function bootHasRelations(): void
     {
-        static::deleting(function (Model $model): void {
+        static::deleting(function (self $model): void {
             $model->deleteSyncedRelations();
         });
     }
@@ -43,14 +46,13 @@ trait HasRelations
      */
     public static function create(array $attributes = []): Model
     {
-        /** @var Model $model */
-        $model = new static();
+        $model = static::query()->getModel();
 
         return $model->getConnection()->transaction(function () use ($model, $attributes): Model {
             [$modelAttributes, $relationInputs] = $model->splitRelationInputs($attributes);
 
-            /** @var Model $created */
-            $created = $model->newQuery()->create($modelAttributes);
+            $created = $model->newInstance($modelAttributes);
+            $created->save();
             $created->syncRelationInputs($relationInputs);
 
             return $created;
@@ -273,7 +275,10 @@ trait HasRelations
      */
     private function relationsToSync(): array
     {
-        return array_values($this->syncRelations ?? []);
+        $properties = get_object_vars($this);
+        $relations = $properties['syncRelations'] ?? [];
+
+        return is_array($relations) ? array_values($relations) : [];
     }
 
     /**
@@ -281,6 +286,9 @@ trait HasRelations
      */
     private function relationInputMap(): array
     {
-        return $this->inputMap ?? [];
+        $properties = get_object_vars($this);
+        $inputMap = $properties['inputMap'] ?? [];
+
+        return is_array($inputMap) ? $inputMap : [];
     }
 }

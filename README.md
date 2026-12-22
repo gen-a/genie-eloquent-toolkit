@@ -74,7 +74,10 @@ This package provides an initial Laravel package foundation, including:
 - PHPStan static analysis.
 - PHP-CS-Fixer code style configuration.
 
-Package functionality can be developed incrementally with automated tests.
+## Available Concerns
+
+- `HasRelations` — automatically creates, updates, and synchronizes configured Eloquent relationships.
+- `HasSiblings` — provides `next()` and `previous()` scopes for navigating records in the order of an Eloquent query. Supports column ordering, multiple order columns, nullable values, and `FIELD()` ordering.
 
 ## License
 

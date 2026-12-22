@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Genie\EloquentToolkit\Tests\Concerns;
 
-use Genie\EloquentToolkit\Tests\Fixtures\RelationChild;
 use Genie\EloquentToolkit\Tests\Fixtures\RelationParent;
-use Genie\EloquentToolkit\Tests\Fixtures\RelationProfile;
 use Genie\EloquentToolkit\Tests\Fixtures\RelationTag;
-use Genie\EloquentToolkit\Tests\Fixtures\SoftRelationChild;
 use Genie\EloquentToolkit\Tests\Fixtures\SoftRelationParent;
 use Genie\EloquentToolkit\Tests\TestCase;
 use Illuminate\Database\Schema\Blueprint;
