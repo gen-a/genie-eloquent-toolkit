@@ -1,0 +1,9 @@
+/vendor/
+/.cache/
+/.phpunit.result.cache
+/.phpunit.cache/
+/.php-cs-fixer.cache
+/coverage/
+/.vscode/
+/.backupignore
+/composer.lock

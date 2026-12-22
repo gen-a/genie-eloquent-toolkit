@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Genie\EloquentToolkit\Tests;
+
+use Orchestra\Testbench\TestCase as OrchestraTestCase;
+
+require_once __DIR__ . '/Fixtures/RelationModels.php';
+
+abstract class TestCase extends OrchestraTestCase
+{
+    protected function getPackageProviders($app): array
+    {
+        return [\Genie\EloquentToolkit\ServiceProvider::class];
+    }
+}

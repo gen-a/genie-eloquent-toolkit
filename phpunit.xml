@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true">
+    <testsuites>
+        <testsuite name="eloquent-toolkit">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+<php>
+        <env name="DB_PASSWORD" value="gh6782nh564l"/>
+        <env name="DB_USERNAME" value="genie_eloquent_toolkit_test_user"/>
+        <env name="DB_DATABASE" value="genie_eloquent_toolkit_test"/>
+        <env name="DB_PORT" value="3306"/>
+        <env name="DB_HOST" value="127.0.0.1"/>
+        <env name="DB_CONNECTION" value="mysql"/>
+    </php>
+    </phpunit>
