@@ -31,53 +31,11 @@ The configuration file will be available at:
 config/eloquent-toolkit.php
 ```
 
-## Development
-
-Install development dependencies:
-
-```bash
-composer install
-```
-
-Run tests:
-
-```bash
-composer test
-```
-
-Run static analysis:
-
-```bash
-composer analyse
-```
-
-Check code style:
-
-```bash
-composer format
-```
-
-Apply code formatting:
-
-```bash
-composer format:fix
-```
-
-## Development Status
-
-This package provides an initial Laravel package foundation, including:
-
-- Composer package configuration.
-- Laravel service provider.
-- Configuration publishing.
-- PHPUnit testing environment.
-- PHPStan static analysis.
-- PHP-CS-Fixer code style configuration.
-
 ## Available Concerns
 
 - `HasRelations` — automatically creates, updates, and synchronizes configured Eloquent relationships.
 - `HasSiblings` — provides `next()` and `previous()` scopes for navigating records in the order of an Eloquent query. Supports column ordering, multiple order columns, nullable values, and `FIELD()` ordering.
+- `HasPosition` — maintains contiguous one-based positions, optionally within one or more group columns, including reinsertion on soft-delete restore.
 
 ## License
 
