@@ -8,71 +8,16 @@ use Genie\EloquentToolkit\Concerns\HasComplexQuery;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Builds a reusable selection query from a compact input string and a
- * configuration array.
- *
- * The input string uses semicolon-separated `key:value` pairs. The `inputs`
- * configuration maps accepted input keys to this class's protected input
- * mutators. The `builders` configuration may contain any combination of:
- *
- * - `related`: named groups of relation filters. Filters within a group are
- *   intersected, then the group's optional adapters translate its result key.
- *   Active groups are intersected with each other.
- * - `relatedCount`: named count filters. Each definition specifies `table`,
- *   `countKey`, and optional ordered `adapters`. Count values are parsed as
- *   integer comparisons (`=`, `>`, `>=`, `<`, `<=`).
- * - `byAttributes`: a list of definitions. Each definition has an `arguments`
- *   array containing `table`, `theKey`, `inputToFieldMap`, and optional
- *   `joins`. Scalar values become equality conditions; range values become
- *   inclusive bounds.
- *
- * Relation filter definitions use `table`, `resultKey`, and `filterKey`.
- * Adapter definitions use `table`, `sourceKey`, and `targetKey`. An adapter
- * joins the current `___key` to `table.sourceKey` and replaces it with
- * `table.targetKey`.
- *
- * `getQuery()` builds the active `related` and `byAttributes` restrictions.
- * Count restrictions are applied by `merge()`, which needs the key domain of
- * the supplied outer query when no other restriction is active.
- */
 class SelectionQuery
 {
     use HasComplexQuery;
 
-    /** @var array<string, mixed> Parsed and converted input values. */
+    /** @var array<string, mixed> */
     protected array $inputs = [];
 
-    /** @var array<string, mixed> Selection builder and input-mutator configuration. */
+    /** @var array<string, mixed> */
     protected array $config = [];
 
-    /**
-     * @param string $query Semicolon-separated `key:value` selection input.
-     * @param array{
-     *     inputs?: array<string, string>,
-     *     builders?: array{
-     *         related?: array<string, array{
-     *             filters?: array<string, array{
-     *                 table: string,
-     *                 resultKey: string,
-     *                 filterKey: string
-     *             }>,
-     *             adapters?: list<array{table: string, sourceKey: string, targetKey: string}>
-     *         }>,
-     *         relatedCount?: array<string, array{
-     *             table: string,
-     *             countKey: string,
-     *             adapters?: list<array{table: string, sourceKey: string, targetKey: string}>
-     *         }>,
-     *         byAttributes?: list<array{arguments: array{
-     *             table: string,
-     *             theKey: string,
-     *             inputToFieldMap: array<string, string>,
-     *             joins?: list<array<int, string>>
-     *         }}>
-     *     }
-     * } $config
-     */
     public function __construct(string $query, array $config)
     {
         $this->config = $config;
@@ -81,10 +26,8 @@ class SelectionQuery
 
     /**
      * INPUT MUTATORS
-     *
-     * These methods convert raw values from the selection string. Select a
-     * mutator for each accepted input key in the `inputs` configuration.
-     *
+     */
+    /**
      * @return array<int, string>
      */
     protected function getCommaSeparatedInputValue(string $source): array
@@ -101,8 +44,6 @@ class SelectionQuery
     }
 
     /**
-     * Convert a `min-max` value into an inclusive numeric range.
-     *
      * @return array{min: int, max: string|null}
      */
     protected function getIntRangeInputValue(string $source): array
@@ -115,21 +56,17 @@ class SelectionQuery
         ];
     }
 
-    /** Return the input value unchanged as a string. */
     protected function getStringInputValue(string $source): string
     {
         return $source;
     }
 
-    /** Convert the input value to an integer. */
     protected function getIntInputValue(string $source): int
     {
         return (int) $source;
     }
 
     /**
-     * Parse an integer comparison such as `>=3` or the shorthand `3`.
-     *
      * @return array{operator: string, value: int}
      */
     protected function getIntComparisonInputValue(string $source): array
@@ -176,10 +113,7 @@ class SelectionQuery
     }
 
     /**
-     * Build the active `related` and `byAttributes` restrictions.
-     *
-     * Returns `null` when neither builder produces an active restriction.
-     * `relatedCount` definitions are intentionally handled by `merge()`.
+     * Build the complete selection query.
      */
     public function getQuery(): ?Builder
     {
@@ -187,10 +121,7 @@ class SelectionQuery
     }
 
     /**
-     * Apply configured `byAttributes` definitions to an existing selection.
-     *
-     * Each definition is skipped unless at least one of its mapped inputs is
-     * present in the parsed input.
+     * Build restrictions based on model attributes.
      */
     private function buildAttributesQuery(?Builder $builder): ?Builder
     {
@@ -227,10 +158,10 @@ class SelectionQuery
     }
 
     /**
-     * Build and intersect all active `related` groups.
+     * Build and intersect all active related groups.
      *
-     * Filters within a group are combined before its adapters are applied.
-     * Independent groups are then intersected using their adapted `___key`.
+     * Each group is evaluated in its own key domain. Its adapters are applied
+     * only after all active filters in that group have been combined.
      */
     private function buildRelatedGroupsQuery(): ?Builder
     {
@@ -290,10 +221,7 @@ class SelectionQuery
     }
 
     /**
-     * Apply all active `relatedCount` definitions to a key-selection query.
-     *
-     * Each definition is keyed by its input name and requires `table` and
-     * `countKey`; adapters are optional and are applied in configured order.
+     * Build restrictions based on counts of related records.
      */
     private function buildRelatedCountQuery(Builder $builder): Builder
     {
@@ -329,7 +257,7 @@ class SelectionQuery
     /**
      * Build one related group, applying adapters after all active filters.
      *
-     * @param array<string, mixed> $group Group's `filters` and optional `adapters`.
+     * @param array<string, mixed> $group
      */
     private function buildRelatedGroup(array $group): ?Builder
     {
@@ -379,16 +307,6 @@ class SelectionQuery
         return '___' . $groupName;
     }
 
-    /**
-     * Merge selection restrictions into an existing query builder.
-     *
-     * The builder is modified in place. `$builderKey` must identify the column
-     * in the outer query that corresponds to the final `___key` produced by
-     * the configured restrictions. When omitted, `id` is used.
-     *
-     * @param Builder $builder Outer query to restrict.
-     * @param string $builderKey Key column in the outer query.
-     */
     public function merge(Builder $builder, string $builderKey = 'id'): Builder
     {
         $query = $this->getQuery();
@@ -402,9 +320,6 @@ class SelectionQuery
         return $this->joinToSubSelect($query, $builder, '___key', $builderKey);
     }
 
-    /**
-     * Retrieve a parsed input value or the supplied default.
-     */
     protected function getInputValue(string $key, mixed $default = null): mixed
     {
         return array_key_exists($key, $this->inputs) ? $this->inputs[$key] : $default;
@@ -457,7 +372,7 @@ class SelectionQuery
     /**
      * Build a restriction based on the count of related records.
      *
-     * @param array{operator: string, value: int} $condition Parsed comparison.
+     * @param array{operator: string, value: int} $condition
      */
     protected function buildRelatedCountFilter(
         string $table,
