@@ -11,6 +11,8 @@ require_once __DIR__ . '/Fixtures/SiblingModels.php';
 require_once __DIR__ . '/Fixtures/PositionModels.php';
 require_once __DIR__ . '/Fixtures/ComplexQueryRecord.php';
 require_once __DIR__ . '/Fixtures/InputQueryRecord.php';
+require_once __DIR__ . '/Fixtures/FullTextSearchRecord.php';
+require_once __DIR__ . '/Fixtures/BbcTextRecord.php';
 
 abstract class TestCase extends OrchestraTestCase
 {

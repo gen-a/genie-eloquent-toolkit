@@ -421,7 +421,97 @@ The resulting query intersects the selected artwork keys from the related filter
 
 The parser methods are protected and can be reused by subclasses or extended with additional mutators in a custom `SelectionQuery` subclass. Configure only mutator method names that exist on the class.
 
-## Available Concerns
+## Model concerns
+
+### HasFullTextSearch
+
+`HasFullTextSearch` adds MySQL/MariaDB Boolean Full-Text Search to an Eloquent model. The model defines the searchable SQL columns in a `$searchable` property:
+
+```php
+use Genie\EloquentToolkit\Concerns\HasFullTextSearch;
+use Illuminate\Database\Eloquent\Model;
+
+class Article extends Model
+{
+    use HasFullTextSearch;
+
+    /** @var list<string> */
+    protected array $searchable = [
+        'title',
+        'description',
+    ];
+}
+```
+
+Create a compatible FULLTEXT index for those columns in the database migration:
+
+```php
+Schema::table('articles', function (Blueprint $table): void {
+    $table->fullText(['title', 'description']);
+});
+```
+
+The columns passed to `$searchable` must correspond to a FULLTEXT index available to the query. For a multi-column search, create a composite FULLTEXT index covering the configured columns. The property is application configuration; do not populate it from request input.
+
+Use the `search` local scope as follows:
+
+```php
+$articles = Article::query()
+    ->search('watercolor landscape')
+    ->get();
+```
+
+The trait converts the phrase to Boolean Mode terms. Words containing at least three bytes are prefixed with `+` and receive the trailing prefix wildcard `*`; shorter words remain unprefixed. Boolean operator characters supplied by the user are removed before the expression is built. The generated expression is bound to SQL twice: once for `fulltext_search_score` and once for the `WHERE MATCH ... AGAINST` condition. Results are ordered by `fulltext_search_score` descending.
+
+An empty or whitespace-only term leaves the Eloquent builder unchanged. A model using the trait must define at least one searchable column before performing a non-empty search.
+
+### HasBbcText
+
+`HasBbcText` provides two private helper methods for models that store text using a small BBC-style markup:
+
+- `clearBbc(string $source): string` removes supported BBC tags and preserves their text. `[br]` becomes a space.
+- `bbcToHtml(string $source): string` converts supported tags to HTML.
+
+The helpers are private implementation details of the model using the trait. Expose them through model accessors or other model methods when the application needs them:
+
+```php
+use Genie\EloquentToolkit\Concerns\HasBbcText;
+use Illuminate\Database\Eloquent\Model;
+
+class Article extends Model
+{
+    use HasBbcText;
+
+    public function getBodyHtmlAttribute(): string
+    {
+        return $this->bbcToHtml((string) $this->body);
+    }
+
+    public function getBodyTextAttribute(): string
+    {
+        return $this->clearBbc((string) $this->body);
+    }
+}
+```
+
+Supported markup:
+
+| BBC markup | HTML output |
+| --- | --- |
+| `[b]text[/b]` | `<strong>text</strong>` |
+| `[i]text[/i]` | `<em>text</em>` |
+| `[u]text[/u]` | `<u>text</u>` |
+| `[ul]...[/ul]` | `<ul>...</ul>` |
+| `[li]...[/li]` | `<li>...</li>` |
+| `[br]` | `<br>` |
+| `[url=https://example.com]label[/url]` | Link with the supplied label |
+| `[url]https://example.com[/url]` | Link whose label is the URL |
+
+Nested supported tags are handled. In HTML output, ordinary text and URL attributes are escaped. Links are allowed only for HTTP(S) URLs and relative URLs (including paths, query strings, and fragments). Protocol-relative URLs (`//host`), URI schemes such as `javascript:` and `data:`, whitespace/control characters, and backslashes are rejected; unsafe links render as their text content. Generated links use `target="_blank"` with `rel="noopener noreferrer"`.
+
+Unknown and malformed markup is not interpreted as HTML. In HTML output it is escaped and displayed as text. `clearBbc()` removes only supported tags; unknown tags remain in the returned plain text.
+
+### Other concerns
 
 - `HasRelations` — automatically creates, updates, and synchronizes configured Eloquent relationships.
 - `HasSiblings` — provides `next()` and `previous()` scopes for navigating records in the order of an Eloquent query. Supports column ordering, multiple order columns, nullable values, and `FIELD()` ordering.
