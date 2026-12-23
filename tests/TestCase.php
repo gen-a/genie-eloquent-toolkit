@@ -9,6 +9,7 @@ use Orchestra\Testbench\TestCase as OrchestraTestCase;
 require_once __DIR__ . '/Fixtures/RelationModels.php';
 require_once __DIR__ . '/Fixtures/SiblingModels.php';
 require_once __DIR__ . '/Fixtures/PositionModels.php';
+require_once __DIR__ . '/Fixtures/ComplexQueryRecord.php';
 
 abstract class TestCase extends OrchestraTestCase
 {
