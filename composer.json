@@ -1,8 +1,7 @@
-
 {
     "$schema": "https://getcomposer.org/schema.json",
     "name": "genie/eloquent-toolkit",
-    "description": "Laravel package",
+    "description": "Reusable Eloquent model traits and query helpers for Laravel applications",
     "type": "library",
     "license": "MIT",
     "require": {
@@ -41,14 +40,13 @@
         "analyse": "phpstan analyse",
         "format": "php-cs-fixer fix --dry-run --diff",
         "format:fix": "php-cs-fixer fix",
-        "backup":"/var/www/tools/site-tools/bin/site backup /var/www/projects/genie-eloquent-toolkit --no-db",
-        "git:prepare":[
+        "git:prepare": [
             "git diff --check",
             "git status",
             "git --no-pager diff --stat"
         ],
-        "checkup":[
-            "vendor/bin/php-cs-fixer fix" ,
+        "checkup": [
+            "vendor/bin/php-cs-fixer fix",
             "vendor/bin/phpstan analyse",
             "vendor/bin/phpunit"
         ]

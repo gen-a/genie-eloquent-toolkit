@@ -6,6 +6,7 @@ Reusable Eloquent traits and query helpers for Laravel applications.
 
 - PHP 8.3+
 - Laravel 13.x
+- MySQL or MariaDB for `HasFullTextSearch`; other helpers use the database capabilities supported by Laravel's query builder.
 
 ## Installation
 
@@ -515,7 +516,7 @@ Unknown and malformed markup is not interpreted as HTML. In HTML output it is es
 
 - `HasRelations` — automatically creates, updates, and synchronizes configured Eloquent relationships.
 - `HasSiblings` — provides `next()` and `previous()` scopes for navigating records in the order of an Eloquent query. Supports column ordering, multiple order columns, nullable values, and `FIELD()` ordering.
-- `HasPosition` — maintains contiguous one-based positions, optionally within one or more group columns, including reinsertion on soft-delete restore.
+- `HasPosition` — maintains contiguous one-based positions, optionally within one or more group columns, including reinsertion on soft-delete restore. Its updates run in database transactions, but applications must serialize concurrent position-changing operations within the same group when strict ordering is required; the trait does not acquire a portable group-level lock.
 
 ## Development
 
@@ -523,6 +524,21 @@ Install development dependencies:
 
 ```bash
 composer install
+```
+
+The PHPUnit suite uses a MySQL connection by default and expects a test database named
+`genie_eloquent_toolkit_test` with a user that can create, modify, and drop test tables.
+Set `DB_USERNAME`, `DB_DATABASE`, `DB_HOST`, `DB_PORT`, and `DB_PASSWORD` in the environment
+when your local test database uses different credentials. Do not commit database passwords.
+
+For example:
+
+```bash
+export DB_USERNAME=genie_eloquent_toolkit_test_user
+export DB_DATABASE=genie_eloquent_toolkit_test
+export DB_HOST=127.0.0.1
+export DB_PORT=3306
+export DB_PASSWORD='your-local-test-password'
 ```
 
 Run tests:
